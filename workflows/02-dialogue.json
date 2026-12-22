@@ -1,0 +1,568 @@
+{
+  "last_node_id": 93,
+  "last_link_id": 6,
+  "nodes": [
+    {
+      "id": 1,
+      "type": "Caramel2Loader",
+      "pos": [
+        40,
+        300
+      ],
+      "size": [
+        340,
+        190
+      ],
+      "flags": {},
+      "order": 0,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "device",
+          "type": "COMBO",
+          "widget": {
+            "name": "device"
+          },
+          "link": null
+        },
+        {
+          "name": "compile_flow",
+          "type": "BOOLEAN",
+          "widget": {
+            "name": "compile_flow"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "name": "model",
+          "type": "CARAMEL2_MODEL",
+          "links": [
+            5,
+            6
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "Caramel2Loader"
+      },
+      "widgets_values": [
+        "cuda",
+        false
+      ],
+      "title": "Caramel2 Loader \u2014 selected GPU"
+    },
+    {
+      "id": 2,
+      "type": "Caramel2Generate",
+      "pos": [
+        480,
+        220
+      ],
+      "size": [
+        430,
+        430
+      ],
+      "flags": {},
+      "order": 0,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "model",
+          "type": "CARAMEL2_MODEL",
+          "link": 5
+        },
+        {
+          "name": "text",
+          "type": "STRING",
+          "widget": {
+            "name": "text"
+          },
+          "link": null
+        },
+        {
+          "name": "voice",
+          "type": "COMBO",
+          "widget": {
+            "name": "voice"
+          },
+          "link": null
+        },
+        {
+          "name": "tone",
+          "type": "COMBO",
+          "widget": {
+            "name": "tone"
+          },
+          "link": null
+        },
+        {
+          "name": "schedule",
+          "type": "COMBO",
+          "widget": {
+            "name": "schedule"
+          },
+          "link": null
+        },
+        {
+          "name": "seed",
+          "type": "INT",
+          "widget": {
+            "name": "seed"
+          },
+          "link": null
+        },
+        {
+          "name": "steps",
+          "type": "INT",
+          "widget": {
+            "name": "steps"
+          },
+          "link": null
+        },
+        {
+          "name": "best_of",
+          "type": "INT",
+          "widget": {
+            "name": "best_of"
+          },
+          "link": null
+        },
+        {
+          "name": "master",
+          "type": "BOOLEAN",
+          "widget": {
+            "name": "master"
+          },
+          "link": null
+        },
+        {
+          "name": "codec_condition",
+          "type": "BOOLEAN",
+          "widget": {
+            "name": "codec_condition"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "name": "audio",
+          "type": "AUDIO",
+          "links": [
+            1,
+            2
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "Caramel2Generate"
+      },
+      "widgets_values": [
+        "Wait, hold on... you actually got the apartment?",
+        "caramel-2-female",
+        "normal",
+        "cosine125_180",
+        697,
+        "fixed",
+        16,
+        1,
+        true,
+        true
+      ],
+      "title": "Generate \u2014 female line"
+    },
+    {
+      "id": 3,
+      "type": "Caramel2Generate",
+      "pos": [
+        480,
+        700
+      ],
+      "size": [
+        430,
+        430
+      ],
+      "flags": {},
+      "order": 0,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "model",
+          "type": "CARAMEL2_MODEL",
+          "link": 6
+        },
+        {
+          "name": "text",
+          "type": "STRING",
+          "widget": {
+            "name": "text"
+          },
+          "link": null
+        },
+        {
+          "name": "voice",
+          "type": "COMBO",
+          "widget": {
+            "name": "voice"
+          },
+          "link": null
+        },
+        {
+          "name": "tone",
+          "type": "COMBO",
+          "widget": {
+            "name": "tone"
+          },
+          "link": null
+        },
+        {
+          "name": "schedule",
+          "type": "COMBO",
+          "widget": {
+            "name": "schedule"
+          },
+          "link": null
+        },
+        {
+          "name": "seed",
+          "type": "INT",
+          "widget": {
+            "name": "seed"
+          },
+          "link": null
+        },
+        {
+          "name": "steps",
+          "type": "INT",
+          "widget": {
+            "name": "steps"
+          },
+          "link": null
+        },
+        {
+          "name": "best_of",
+          "type": "INT",
+          "widget": {
+            "name": "best_of"
+          },
+          "link": null
+        },
+        {
+          "name": "master",
+          "type": "BOOLEAN",
+          "widget": {
+            "name": "master"
+          },
+          "link": null
+        },
+        {
+          "name": "codec_condition",
+          "type": "BOOLEAN",
+          "widget": {
+            "name": "codec_condition"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "name": "audio",
+          "type": "AUDIO",
+          "links": [
+            3,
+            4
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "Caramel2Generate"
+      },
+      "widgets_values": [
+        "I did. <p:500> I, um... I still can't believe it.",
+        "caramel-2-male",
+        "normal",
+        "cosine125_180",
+        698,
+        "fixed",
+        16,
+        1,
+        true,
+        true
+      ],
+      "title": "Generate \u2014 male line"
+    },
+    {
+      "id": 12,
+      "type": "PreviewAudio",
+      "pos": [
+        980,
+        220
+      ],
+      "size": [
+        300,
+        170
+      ],
+      "flags": {},
+      "order": 0,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "audio",
+          "type": "AUDIO",
+          "link": 1
+        }
+      ],
+      "outputs": [
+        {
+          "name": "audio",
+          "type": "AUDIO",
+          "links": []
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "PreviewAudio"
+      },
+      "widgets_values": [],
+      "title": "Female line \u2014 preview"
+    },
+    {
+      "id": 22,
+      "type": "Caramel2SaveWAV",
+      "pos": [
+        980,
+        430
+      ],
+      "size": [
+        350,
+        170
+      ],
+      "flags": {},
+      "order": 0,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "audio",
+          "type": "AUDIO",
+          "link": 2
+        },
+        {
+          "name": "filename_prefix",
+          "type": "STRING",
+          "widget": {
+            "name": "filename_prefix"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [],
+      "properties": {
+        "Node name for S&R": "Caramel2SaveWAV"
+      },
+      "widgets_values": [
+        "caramel2/dialogue_female"
+      ],
+      "title": "Female line \u2014 PCM WAV"
+    },
+    {
+      "id": 13,
+      "type": "PreviewAudio",
+      "pos": [
+        980,
+        700
+      ],
+      "size": [
+        300,
+        170
+      ],
+      "flags": {},
+      "order": 0,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "audio",
+          "type": "AUDIO",
+          "link": 3
+        }
+      ],
+      "outputs": [
+        {
+          "name": "audio",
+          "type": "AUDIO",
+          "links": []
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "PreviewAudio"
+      },
+      "widgets_values": [],
+      "title": "Male line \u2014 preview"
+    },
+    {
+      "id": 23,
+      "type": "Caramel2SaveWAV",
+      "pos": [
+        980,
+        910
+      ],
+      "size": [
+        350,
+        170
+      ],
+      "flags": {},
+      "order": 0,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "audio",
+          "type": "AUDIO",
+          "link": 4
+        },
+        {
+          "name": "filename_prefix",
+          "type": "STRING",
+          "widget": {
+            "name": "filename_prefix"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [],
+      "properties": {
+        "Node name for S&R": "Caramel2SaveWAV"
+      },
+      "widgets_values": [
+        "caramel2/dialogue_male"
+      ],
+      "title": "Male line \u2014 PCM WAV"
+    },
+    {
+      "id": 90,
+      "type": "Note",
+      "pos": [
+        40,
+        40
+      ],
+      "size": [
+        700,
+        150
+      ],
+      "flags": {},
+      "order": 0,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [],
+      "properties": {
+        "Node name for S&R": "Note"
+      },
+      "widgets_values": [
+        "## Two voices, one loaded model\n- The loader feeds both generation nodes, so the model is loaded once per graph execution.\n- Each line has its own seed and output. Use short lines; pause tags are hints, not timers.\n- For a conversation, queue each line separately if you need precise timing or editing."
+      ],
+      "title": "Note: Two voices, one loaded model",
+      "color": "#432",
+      "bgcolor": "#653"
+    }
+  ],
+  "links": [
+    [
+      1,
+      2,
+      0,
+      12,
+      0,
+      "AUDIO"
+    ],
+    [
+      2,
+      2,
+      0,
+      22,
+      0,
+      "AUDIO"
+    ],
+    [
+      3,
+      3,
+      0,
+      13,
+      0,
+      "AUDIO"
+    ],
+    [
+      4,
+      3,
+      0,
+      23,
+      0,
+      "AUDIO"
+    ],
+    [
+      5,
+      1,
+      0,
+      2,
+      0,
+      "CARAMEL2_MODEL"
+    ],
+    [
+      6,
+      1,
+      0,
+      3,
+      0,
+      "CARAMEL2_MODEL"
+    ]
+  ],
+  "groups": [
+    {
+      "id": 1,
+      "title": "1 \u00b7 Setup / shared model",
+      "bounding": [
+        20,
+        190,
+        390,
+        900
+      ],
+      "color": "#6b4fa0",
+      "font_size": 24,
+      "flags": {}
+    },
+    {
+      "id": 2,
+      "title": "2 \u00b7 Dialogue / inference",
+      "bounding": [
+        450,
+        190,
+        490,
+        1030
+      ],
+      "color": "#a03f5f",
+      "font_size": 24,
+      "flags": {}
+    },
+    {
+      "id": 3,
+      "title": "3 \u00b7 Audio outputs",
+      "bounding": [
+        950,
+        190,
+        410,
+        1030
+      ],
+      "color": "#2f7f4f",
+      "font_size": 24,
+      "flags": {}
+    }
+  ],
+  "extra": {
+    "ds": {
+      "scale": 1,
+      "offset": [
+        0,
+        0
+      ]
+    }
+  },
+  "version": 0.4
+}

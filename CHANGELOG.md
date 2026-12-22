@@ -1,0 +1,24 @@
+# Changelog
+
+## [Unreleased]
+
+### Added
+
+- V3 `Caramel2Loader`, `Caramel2Generate`, and `Caramel2SaveWAV` nodes.
+- PyTorch Caramel 2 inference engine with local `models/caramel2` weight loading.
+- Single-voice, dialogue, and fast-benchmark UI/API workflows with notes and groups.
+- Original SVG banner and icon, tests, documentation, and GitHub metadata.
+- Apache-2.0 license and Cloudy/OpenBMB attribution notices.
+- Opt-in flow compilation with measured RTX 3060 benchmark results.
+
+### Changed
+
+- Added an integration-safe `synthesize` API and explicit inference-context ownership.
+- Added pytest 8+ collection compatibility for the ComfyUI package root; unittest remains available without a test dependency.
+
+### Validation
+
+- 21 unittest tests and 21 pytest tests pass in the configured runtime; fresh-copy validation also passes.
+- ComfyUI registration, API workflows, and UI reload/re-execution pass on RTX 3060.
+- Opt-in compiled flow median: 3.978 s versus 8.814 s eager; see `OPTIMIZATION_REPORT.md`.
+- Listening/ASR quality and MLX numerical parity remain not verified.

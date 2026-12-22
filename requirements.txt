@@ -1,0 +1,7 @@
+# Use the PyTorch build supplied by ComfyUI; do not replace its CUDA runtime.
+numpy
+pyloudnorm
+safetensors
+scipy
+soundfile
+tokenizers

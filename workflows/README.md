@@ -1,0 +1,39 @@
+# Caramel 2 workflows
+
+These examples use the V3 nodes `Caramel2Loader`, `Caramel2Generate`, and `Caramel2SaveWAV`, plus ComfyUI's native `PreviewAudio` node.
+
+## Import and run
+
+1. Install this repository as a custom-node directory and restart ComfyUI.
+2. Place `config.json`, `tokenizer.json`, `model.safetensors`, `vocoder.safetensors`, and `voices.safetensors` in ComfyUI's `models/caramel2` directory.
+3. Launch ComfyUI with the Easy-Install **3060** launcher for RTX 3060 testing. The loader's `cuda` option uses ComfyUI's selected device; do not use the root `all`-GPU launcher for these benchmarks.
+4. Open a UI workflow JSON in ComfyUI, inspect the labeled groups and `Note` node, then queue the workflow.
+5. Use the API JSON companion for deterministic HTTP execution or benchmarking.
+
+## Examples
+
+| Workflow | Purpose | Suggested settings |
+| --- | --- | --- |
+| `01-single-voice.json` | Load once, synthesize one English line, preview and save PCM WAV | 16 steps, 1 candidate for a quick first run; try 4 for upstream-style candidate selection |
+| `02-dialogue.json` | Reuse one loader for female and male lines | Separate short lines; use different seeds and inspect each output |
+| `03-fast-benchmark.json` | Fixed single-candidate workload for repeatable latency/VRAM measurements | 10 steps, 1 candidate, fixed seed; opt-in flow compilation enabled; keep mastering settings explicit |
+
+## Advanced loader option
+
+`compile_flow` is disabled by default to preserve the eager inference path. Enable it only when you accept a long first-run compilation and small numerical differences. On the measured RTX 3060 workload, the first compiled run took about 58 s, while three warm runs had a 3.98 s median versus 8.81 s for eager mode. Listening/ASR quality remains unverified; waveform correlation was 0.9925 and loudness was nearly unchanged.
+
+## Canvas organization
+
+- Flow runs left to right: **Setup → Prompt / inference → Output**.
+- Groups are labeled and color-coded; color is never the only indicator.
+- Each UI workflow contains a `Note` node with usage instructions and limitations.
+- API JSON files contain execution nodes only; notes and groups are frontend-only.
+- Native subgraphs are intentionally omitted until a save/reload round-trip is verified on the installed frontend. Groups provide the reusable visual organization without claiming unverified subgraph serialization.
+
+## Quality and safety notes
+
+- Caramel 2 is English-only. Short lines generally produce more reliable speech than long replies.
+- Pause tags are hints, not sample-accurate timers. Numbers and letters should be listened to carefully.
+- `best_of=1` avoids candidate ranking and is the fastest starting point. Higher candidate counts can improve selection but increase latency and memory.
+- Mastering uses `pyloudnorm`; optional Opus conditioning uses `ffmpeg` when available. Disable either only when you intentionally want the corresponding quality/speed trade-off.
+- Generated WAV files are written beneath ComfyUI's output directory. Raw benchmark artifacts and model weights are excluded from Git.

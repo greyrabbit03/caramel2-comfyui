@@ -1,0 +1,351 @@
+{
+  "last_node_id": 90,
+  "last_link_id": 3,
+  "nodes": [
+    {
+      "id": 1,
+      "type": "Caramel2Loader",
+      "pos": [
+        40,
+        300
+      ],
+      "size": [
+        340,
+        190
+      ],
+      "flags": {},
+      "order": 0,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "device",
+          "type": "COMBO",
+          "widget": {
+            "name": "device"
+          },
+          "link": null
+        },
+        {
+          "name": "compile_flow",
+          "type": "BOOLEAN",
+          "widget": {
+            "name": "compile_flow"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "name": "model",
+          "type": "CARAMEL2_MODEL",
+          "links": [
+            3
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "Caramel2Loader"
+      },
+      "widgets_values": [
+        "cuda",
+        true
+      ],
+      "title": "Caramel2 Loader \u2014 selected GPU"
+    },
+    {
+      "id": 2,
+      "type": "Caramel2Generate",
+      "pos": [
+        480,
+        300
+      ],
+      "size": [
+        430,
+        430
+      ],
+      "flags": {},
+      "order": 0,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "model",
+          "type": "CARAMEL2_MODEL",
+          "link": 3
+        },
+        {
+          "name": "text",
+          "type": "STRING",
+          "widget": {
+            "name": "text"
+          },
+          "link": null
+        },
+        {
+          "name": "voice",
+          "type": "COMBO",
+          "widget": {
+            "name": "voice"
+          },
+          "link": null
+        },
+        {
+          "name": "tone",
+          "type": "COMBO",
+          "widget": {
+            "name": "tone"
+          },
+          "link": null
+        },
+        {
+          "name": "schedule",
+          "type": "COMBO",
+          "widget": {
+            "name": "schedule"
+          },
+          "link": null
+        },
+        {
+          "name": "seed",
+          "type": "INT",
+          "widget": {
+            "name": "seed"
+          },
+          "link": null
+        },
+        {
+          "name": "steps",
+          "type": "INT",
+          "widget": {
+            "name": "steps"
+          },
+          "link": null
+        },
+        {
+          "name": "best_of",
+          "type": "INT",
+          "widget": {
+            "name": "best_of"
+          },
+          "link": null
+        },
+        {
+          "name": "master",
+          "type": "BOOLEAN",
+          "widget": {
+            "name": "master"
+          },
+          "link": null
+        },
+        {
+          "name": "codec_condition",
+          "type": "BOOLEAN",
+          "widget": {
+            "name": "codec_condition"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "name": "audio",
+          "type": "AUDIO",
+          "links": [
+            1,
+            2
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "Caramel2Generate"
+      },
+      "widgets_values": [
+        "Hello from Caramel 2. This is a fixed benchmark line.",
+        "caramel-2-female",
+        "normal",
+        "cosine125_180",
+        697,
+        "fixed",
+        10,
+        1,
+        true,
+        true
+      ],
+      "title": "Caramel2 Generate \u2014 single voice"
+    },
+    {
+      "id": 12,
+      "type": "PreviewAudio",
+      "pos": [
+        980,
+        300
+      ],
+      "size": [
+        300,
+        170
+      ],
+      "flags": {},
+      "order": 0,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "audio",
+          "type": "AUDIO",
+          "link": 1
+        }
+      ],
+      "outputs": [
+        {
+          "name": "audio",
+          "type": "AUDIO",
+          "links": []
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "PreviewAudio"
+      },
+      "widgets_values": [],
+      "title": "Single voice \u2014 preview"
+    },
+    {
+      "id": 22,
+      "type": "Caramel2SaveWAV",
+      "pos": [
+        980,
+        510
+      ],
+      "size": [
+        350,
+        170
+      ],
+      "flags": {},
+      "order": 0,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "audio",
+          "type": "AUDIO",
+          "link": 2
+        },
+        {
+          "name": "filename_prefix",
+          "type": "STRING",
+          "widget": {
+            "name": "filename_prefix"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [],
+      "properties": {
+        "Node name for S&R": "Caramel2SaveWAV"
+      },
+      "widgets_values": [
+        "caramel2/benchmark"
+      ],
+      "title": "Single voice \u2014 PCM WAV"
+    },
+    {
+      "id": 90,
+      "type": "Note",
+      "pos": [
+        40,
+        40
+      ],
+      "size": [
+        650,
+        210
+      ],
+      "flags": {},
+      "order": 0,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [],
+      "properties": {
+        "Node name for S&R": "Note"
+      },
+      "widgets_values": [
+        "## How to use\n- Put all five Caramel 2 files in `ComfyUI/models/caramel2`.\n- Launch ComfyUI with the 3060 launcher for RTX 3060.\n- Queue this graph. PreviewAudio plays the result; Save WAV writes PCM_24 beneath `ComfyUI/output`.\n\n**Fast benchmark:** 10 flow steps, one candidate, fixed seed 697; opt-in flow compilation is enabled and the first run includes compilation.\n\n> Caramel 2 is English-only. Short lines and careful listening give the most reliable results."
+      ],
+      "title": "Note: How to use this workflow",
+      "color": "#432",
+      "bgcolor": "#653"
+    }
+  ],
+  "links": [
+    [
+      1,
+      2,
+      0,
+      12,
+      0,
+      "AUDIO"
+    ],
+    [
+      2,
+      2,
+      0,
+      22,
+      0,
+      "AUDIO"
+    ],
+    [
+      3,
+      1,
+      0,
+      2,
+      0,
+      "CARAMEL2_MODEL"
+    ]
+  ],
+  "groups": [
+    {
+      "id": 1,
+      "title": "1 \u00b7 Setup / local model",
+      "bounding": [
+        20,
+        270,
+        390,
+        230
+      ],
+      "color": "#6b4fa0",
+      "font_size": 24,
+      "flags": {}
+    },
+    {
+      "id": 2,
+      "title": "2 \u00b7 Prompt and inference",
+      "bounding": [
+        450,
+        270,
+        490,
+        500
+      ],
+      "color": "#a03f5f",
+      "font_size": 24,
+      "flags": {}
+    },
+    {
+      "id": 3,
+      "title": "3 \u00b7 Audio output",
+      "bounding": [
+        950,
+        270,
+        410,
+        500
+      ],
+      "color": "#2f7f4f",
+      "font_size": 24,
+      "flags": {}
+    }
+  ],
+  "extra": {
+    "ds": {
+      "scale": 1,
+      "offset": [
+        0,
+        0
+      ]
+    }
+  },
+  "version": 0.4
+}

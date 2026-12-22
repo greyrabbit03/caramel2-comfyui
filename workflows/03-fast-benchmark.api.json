@@ -1,0 +1,46 @@
+{
+  "1": {
+    "class_type": "Caramel2Loader",
+    "inputs": {
+      "device": "cuda",
+      "compile_flow": true
+    }
+  },
+  "2": {
+    "class_type": "Caramel2Generate",
+    "inputs": {
+      "model": [
+        "1",
+        0
+      ],
+      "text": "Hello from Caramel 2. This is a fixed benchmark line.",
+      "voice": "caramel-2-female",
+      "tone": "normal",
+      "schedule": "cosine125_180",
+      "seed": 697,
+      "steps": 10,
+      "best_of": 1,
+      "master": true,
+      "codec_condition": true
+    }
+  },
+  "12": {
+    "class_type": "PreviewAudio",
+    "inputs": {
+      "audio": [
+        "2",
+        0
+      ]
+    }
+  },
+  "22": {
+    "class_type": "Caramel2SaveWAV",
+    "inputs": {
+      "audio": [
+        "2",
+        0
+      ],
+      "filename_prefix": "caramel2/benchmark"
+    }
+  }
+}

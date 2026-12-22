@@ -1,0 +1,22 @@
+# Compatibility matrix
+
+| Combination | Status | Evidence / limitation |
+| --- | --- | --- |
+| ComfyUI `0.49.3` + frontend `1.61.21` | VERIFIED | Local clean import, `/object_info`, API execution, UI load/re-execute |
+| Embedded Python `3.12.10` | VERIFIED | Local tests and inference |
+| PyTorch `2.8.0+cu128` | VERIFIED | Local RTX 3060 inference and benchmarks |
+| NVIDIA RTX 3060, 12 GiB, compute 8.6 | VERIFIED | Real WAV artifacts and measured benchmarks |
+| NVIDIA driver `621.47` | VERIFIED | Environment probe |
+| ComfyUI `0.46.0` snapshot in skill pack | NOT VERIFIED | Different API snapshot; installed `0.49.3` is authoritative |
+| CPU inference | NOT VERIFIED | Loader exposes `cpu`, but no end-to-end CPU run was performed |
+| Other NVIDIA GPUs / VRAM sizes | NOT VERIFIED | No benchmark or compatibility claim |
+| Apple Silicon / MLX | NOT VERIFIED | Upstream path was not run; numerical parity is not claimed |
+| Native workflow subgraphs | NOT VERIFIED | Groups and notes verified; subgraph serialization not attempted for release |
+| Streaming playback | NOT VERIFIED | Engine has a standalone streaming helper, but no ComfyUI streaming node is shipped |
+| Listening / ASR quality | NOT VERIFIED | WAV validity and waveform/loudness metrics only |
+
+## Dependency notes
+
+- Use the Torch build supplied by ComfyUI; do not mix Torch, Torchvision, and Torchaudio versions.
+- `pyloudnorm` is required for mastering. `ffmpeg` is optional for Opus conditioning; without it, the engine uses the non-Opus path.
+- Model files are local safetensors/JSON inputs, not Python pickle checkpoints.

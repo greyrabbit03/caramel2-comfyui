@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256" role="img" aria-labelledby="title desc">
+  <title id="title">Caramel 2 node icon</title>
+  <desc id="desc">A caramel drop above a golden audio waveform.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#30202a"/><stop offset="1" stop-color="#14151b"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#ffe0a3"/><stop offset="0.5" stop-color="#f5a623"/><stop offset="1" stop-color="#e56b3f"/>
+    </linearGradient>
+  </defs>
+  <rect x="4" y="4" width="248" height="248" rx="58" fill="url(#bg)" stroke="#ffffff" stroke-opacity="0.1" stroke-width="4"/>
+  <path d="M128 38c-12 28-48 62-48 96a48 48 0 0 0 96 0c0-34-36-68-48-96Z" fill="url(#gold)"/>
+  <path d="M105 133c4 17 15 26 31 29" fill="none" stroke="#fff4dc" stroke-width="9" stroke-linecap="round" opacity="0.8"/>
+  <path d="M48 214h18l9-18 11 30 12-46 13 54 12-38 10 18h17" fill="none" stroke="#b69cff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M134 214h18l9-18 11 30 12-46 13 54 12-38 10 18h17" fill="none" stroke="#f5a623" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

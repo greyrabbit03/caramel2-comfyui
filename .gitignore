@@ -1,0 +1,30 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Local environments and secrets
+.env
+*.log
+.DS_Store
+Thumbs.db
+
+# Models, generated audio, and large test artifacts
+models/
+weights/
+outputs/
+generations/
+benchmark-results/
+*.wav
+*.safetensors
+*.onnx
+
+# Editors and OS
+.vscode/
+.idea/
+*.swp

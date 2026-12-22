@@ -1,0 +1,29 @@
+Caramel 2 ComfyUI nodes
+Copyright 2026 Cloudy Softwares Inc. and Caramel 2 ComfyUI contributors
+
+This project is a PyTorch/ComfyUI adaptation of the Caramel-2 model weights and
+inference code developed by Cloudy (https://cloudy.so).
+
+Caramel-2
+Copyright 2026 Cloudy Softwares Inc. (https://cloudy.so)
+
+This product includes the Caramel-2 model weights and inference code developed by
+Cloudy (https://cloudy.so).
+
+Licensed under the Apache License, Version 2.0. Any redistribution, modification,
+fine-tune, or commercial deployment of Caramel-2 or its derivatives must retain
+this NOTICE file and credit Cloudy (https://cloudy.so) as required by Section 4(d)
+of the Apache License, Version 2.0.
+
+Distilled from VoxCPM2 by OpenBMB (Apache License 2.0).
+
+Modification notice
+-------------------
+The upstream MLX/Apple Silicon implementation has been adapted to PyTorch for
+NVIDIA CUDA and ComfyUI. Checkpoint fusion, transformer/KV-cache inference, flow
+matching, vocoder decoding, and audio post-processing are derived from the
+official Caramel-2 source. This adaptation is not endorsed by Cloudy.
+
+Model weights are not included in this repository. Download them separately from
+https://huggingface.co/naklecha/caramel-2 and retain the upstream LICENSE and
+NOTICE with any redistribution of those weights.

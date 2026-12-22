@@ -1,0 +1,24 @@
+[project]
+name = "caramel2-comfyui"
+version = "0.1.0"
+description = "Local Caramel 2 inference nodes for the ComfyUI V3 API"
+requires-python = ">=3.10"
+dependencies = [
+    "numpy",
+    "pyloudnorm",
+    "safetensors",
+    "scipy",
+    "soundfile",
+    "tokenizers",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0"]
+
+[tool.comfy]
+DisplayName = "Caramel 2"
+Description = "Local Caramel 2 loader, generator, and PCM_24 WAV output"
+
+[tool.setuptools]
+packages = ["caramel2_baseline"]
+py-modules = ["nodes"]

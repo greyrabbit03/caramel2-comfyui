@@ -1,0 +1,83 @@
+{
+  "1": {
+    "class_type": "Caramel2Loader",
+    "inputs": {
+      "device": "cuda",
+      "compile_flow": false
+    }
+  },
+  "2": {
+    "class_type": "Caramel2Generate",
+    "inputs": {
+      "model": [
+        "1",
+        0
+      ],
+      "text": "Wait, hold on... you actually got the apartment?",
+      "voice": "caramel-2-female",
+      "tone": "normal",
+      "schedule": "cosine125_180",
+      "seed": 697,
+      "steps": 16,
+      "best_of": 1,
+      "master": true,
+      "codec_condition": true
+    }
+  },
+  "3": {
+    "class_type": "Caramel2Generate",
+    "inputs": {
+      "model": [
+        "1",
+        0
+      ],
+      "text": "I did. <p:500> I, um... I still can't believe it.",
+      "voice": "caramel-2-male",
+      "tone": "normal",
+      "schedule": "cosine125_180",
+      "seed": 698,
+      "steps": 16,
+      "best_of": 1,
+      "master": true,
+      "codec_condition": true
+    }
+  },
+  "12": {
+    "class_type": "PreviewAudio",
+    "inputs": {
+      "audio": [
+        "2",
+        0
+      ]
+    }
+  },
+  "22": {
+    "class_type": "Caramel2SaveWAV",
+    "inputs": {
+      "audio": [
+        "2",
+        0
+      ],
+      "filename_prefix": "caramel2/dialogue_female"
+    }
+  },
+  "13": {
+    "class_type": "PreviewAudio",
+    "inputs": {
+      "audio": [
+        "3",
+        0
+      ]
+    }
+  },
+  "23": {
+    "class_type": "Caramel2SaveWAV",
+    "inputs": {
+      "audio": [
+        "3",
+        0
+      ],
+      "filename_prefix": "caramel2/dialogue_male"
+    }
+  }
+}
