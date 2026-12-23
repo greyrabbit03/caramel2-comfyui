@@ -17,6 +17,27 @@ COLORS = {
     "note": "#6b6b6b",
 }
 
+NOTE_POS = [40, 20]
+NOTE_SIZE = [1320, 340]
+# ComfyUI draws group titles inside the group bounding box. Keep the first
+# execution node 80 px below GROUP_Y so those titles remain readable.
+GROUP_Y = 400
+SETUP_GUIDE = (
+    "## How to use\n"
+    "1. Install the node pack and put all five model files in `ComfyUI/models/caramel2`.\n"
+    "2. Start ComfyUI with the RTX 3060 launcher; leave `device=cuda`.\n"
+    "3. Edit the prompt and settings, then **Queue Prompt**.\n"
+    "4. PreviewAudio plays the result; Save WAV writes PCM_24 beneath `ComfyUI/output`.\n\n"
+)
+PROMPT_GUIDE = (
+    "## Prompting Caramel 2\n"
+    "- Use short English lines (one to three sentences) and write numbers as words.\n"
+    "- Type hesitations naturally (`um`, `I... I think so`); use `<p:200>`, `<p:500>`, or `<p:900>` for pause hints.\n"
+    "- Choose `caramel-2-female` or `caramel-2-male` and a tone; try another `seed` for a different take.\n"
+    "> Pause tags are hints, not timers. English only; listen carefully to numbers and letters.\n\n"
+    "[Upstream prompting guide](https://huggingface.co/naklecha/caramel-2) · [Source repository](https://github.com/naklecha/caramel-2)"
+)
+
 
 def socket(name: str, io_type: str, link=None) -> dict:
     return {"name": name, "type": io_type, "link": link}
@@ -80,7 +101,7 @@ class Graph:
     def note(self, node_id: int, pos: list[int], size: list[int], title: str, text: str) -> None:
         node = self.add(
             node_id,
-            "Note",
+            "MarkdownNote",
             pos,
             size,
             [],
@@ -89,6 +110,7 @@ class Graph:
             [],
             title=title,
         )
+        node["properties"] = {}
         node["color"] = "#432"
         node["bgcolor"] = "#653"
 
@@ -106,7 +128,7 @@ class Graph:
     def api(self) -> dict:
         result = {}
         for node in self.nodes:
-            if node["type"] == "Note":
+            if node["type"] in {"Note", "MarkdownNote"}:
                 continue
             node_id = str(node["id"])
             inputs = {}
@@ -167,7 +189,7 @@ def outputs(graph: Graph, generate_id: int, prefix: str, y: int, title: str) -> 
     graph.add(
         preview_id,
         "PreviewAudio",
-        [980, y],
+        [1000, y],
         [300, 170],
         [socket("audio", "AUDIO")],
         [{"name": "audio", "type": "AUDIO", "links": []}],
@@ -178,7 +200,7 @@ def outputs(graph: Graph, generate_id: int, prefix: str, y: int, title: str) -> 
     graph.add(
         save_id,
         "Caramel2SaveWAV",
-        [980, y + 210],
+        [1000, y + 210],
         [350, 170],
         [socket("audio", "AUDIO"), widget("filename_prefix", "STRING")],
         [],
@@ -203,55 +225,57 @@ def group(group_id: int, title: str, bounding: list[int], color: str) -> dict:
 
 def single(fast: bool = False) -> tuple[Graph, list[dict]]:
     graph = Graph()
-    loader(graph, compile_flow=fast)
+    loader(graph, pos=[40, 480], compile_flow=fast)
     steps = 10 if fast else 16
     text = "Hello from Caramel 2. This is a fixed benchmark line." if fast else "Hello from Caramel 2. This is actually my voice."
-    generate(graph, 2, [480, 300], text, "caramel-2-female", steps, 1, 697, "Caramel2 Generate — single voice")
-    outputs(graph, 2, "caramel2/single" if not fast else "caramel2/benchmark", 300, "Single voice")
+    generate(graph, 2, [480, 480], text, "caramel-2-female", steps, 1, 697, "Caramel2 Generate — single voice")
+    outputs(graph, 2, "caramel2/single" if not fast else "caramel2/benchmark", 480, "Single voice")
     graph.connect(1, 0, 2, 0, "CARAMEL2_MODEL")
+    settings = (
+        "**Benchmark settings:** 10 flow steps, one candidate, fixed seed 697, and `compile_flow=true`. "
+        "Queue once for compilation, then repeat for warm measurements; keep text, seed, and mastering settings unchanged.\n\n"
+        if fast
+        else "**Workflow settings:** 16 flow steps and `best_of=1` for a quick first run; try 2–4 to compare candidates. "
+        "`compile_flow` is an advanced opt-in.\n\n"
+    )
     graph.note(
         90,
-        [40, 40],
-        [650, 210],
-        "Note: How to use this workflow",
-        "## How to use\n"
-        "- Put all five Caramel 2 files in `ComfyUI/models/caramel2`.\n"
-        "- Launch ComfyUI with the 3060 launcher for RTX 3060.\n"
-        "- Queue this graph. PreviewAudio plays the result; Save WAV writes PCM_24 beneath `ComfyUI/output`.\n\n"
-        + ("**Fast benchmark:** 10 flow steps, one candidate, fixed seed 697; opt-in flow compilation is enabled and the first run includes compilation.\n" if fast else "**Speed tip:** start with `best_of=1`; try 2–4 to compare candidate selection. The loader's `compile_flow` option is an advanced opt-in.\n")
-        + "\n> Caramel 2 is English-only. Short lines and careful listening give the most reliable results.",
+        NOTE_POS,
+        NOTE_SIZE,
+        "Note: Single voice — setup, prompt, output" if not fast else "Note: Fast benchmark — setup, prompt, output",
+        SETUP_GUIDE + settings + PROMPT_GUIDE,
     )
     groups = [
-        group(1, "1 · Setup / local model", [20, 270, 390, 230], COLORS["setup"]),
-        group(2, "2 · Prompt and inference", [450, 270, 490, 500], COLORS["generate"]),
-        group(3, "3 · Audio output", [950, 270, 410, 500], COLORS["output"]),
+        group(1, "1 · Setup / local model", [20, GROUP_Y, 390, 300], COLORS["setup"]),
+        group(2, "2 · Prompt and inference", [450, GROUP_Y, 490, 540], COLORS["generate"]),
+        group(3, "3 · Audio output", [980, GROUP_Y, 380, 540], COLORS["output"]),
     ]
     return graph, groups
 
 
 def dialogue() -> tuple[Graph, list[dict]]:
     graph = Graph()
-    loader(graph)
-    generate(graph, 2, [480, 220], "Wait, hold on... you actually got the apartment?", "caramel-2-female", 16, 1, 697, "Generate — female line")
-    generate(graph, 3, [480, 700], "I did. <p:500> I, um... I still can't believe it.", "caramel-2-male", 16, 1, 698, "Generate — male line")
-    outputs(graph, 2, "caramel2/dialogue_female", 220, "Female line")
-    outputs(graph, 3, "caramel2/dialogue_male", 700, "Male line")
+    loader(graph, pos=[40, 480])
+    generate(graph, 2, [480, 480], "Wait, hold on... you actually got the apartment?", "caramel-2-female", 16, 1, 697, "Generate — female line")
+    generate(graph, 3, [480, 960], "I did. <p:500> I, um... I still can't believe it.", "caramel-2-male", 16, 1, 698, "Generate — male line")
+    outputs(graph, 2, "caramel2/dialogue_female", 480, "Female line")
+    outputs(graph, 3, "caramel2/dialogue_male", 960, "Male line")
     graph.connect(1, 0, 2, 0, "CARAMEL2_MODEL")
     graph.connect(1, 0, 3, 0, "CARAMEL2_MODEL")
     graph.note(
         90,
-        [40, 40],
-        [700, 150],
-        "Note: Two voices, one loaded model",
-        "## Two voices, one loaded model\n"
-        "- The loader feeds both generation nodes, so the model is loaded once per graph execution.\n"
-        "- Each line has its own seed and output. Use short lines; pause tags are hints, not timers.\n"
-        "- For a conversation, queue each line separately if you need precise timing or editing.",
+        NOTE_POS,
+        NOTE_SIZE,
+        "Note: Dialogue — two voices, one loaded model",
+        SETUP_GUIDE
+        + "**Dialogue settings:** the female and male lines use separate seeds (697/698) and output prefixes. "
+        "The shared loader loads once per graph execution; queue both lines together, or separately for precise editing.\n\n"
+        + PROMPT_GUIDE,
     )
     groups = [
-        group(1, "1 · Setup / shared model", [20, 190, 390, 900], COLORS["setup"]),
-        group(2, "2 · Dialogue / inference", [450, 190, 490, 1030], COLORS["generate"]),
-        group(3, "3 · Audio outputs", [950, 190, 410, 1030], COLORS["output"]),
+        group(1, "1 · Setup / shared model", [20, GROUP_Y, 390, 300], COLORS["setup"]),
+        group(2, "2 · Dialogue / inference", [450, GROUP_Y, 490, 1020], COLORS["generate"]),
+        group(3, "3 · Audio outputs", [980, GROUP_Y, 380, 1020], COLORS["output"]),
     ]
     return graph, groups
 

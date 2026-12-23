@@ -7,7 +7,7 @@ These examples use the V3 nodes `Caramel2Loader`, `Caramel2Generate`, and `Caram
 1. Install this repository as a custom-node directory and restart ComfyUI.
 2. Place `config.json`, `tokenizer.json`, `model.safetensors`, `vocoder.safetensors`, and `voices.safetensors` in ComfyUI's `models/caramel2` directory.
 3. Launch ComfyUI with the Easy-Install **3060** launcher for RTX 3060 testing. The loader's `cuda` option uses ComfyUI's selected device; do not use the root `all`-GPU launcher for these benchmarks.
-4. Open a UI workflow JSON in ComfyUI, inspect the labeled groups and `Note` node, then queue the workflow.
+4. Open a UI workflow JSON in ComfyUI, inspect the labeled groups and `MarkdownNote` node, then queue the workflow.
 5. Use the API JSON companion for deterministic HTTP execution or benchmarking.
 
 ## Examples
@@ -25,10 +25,17 @@ These examples use the V3 nodes `Caramel2Loader`, `Caramel2Generate`, and `Caram
 ## Canvas organization
 
 - Flow runs left to right: **Setup → Prompt / inference → Output**.
+- The first execution node is 80 px below each group origin so the colored group title remains visible above it.
 - Groups are labeled and color-coded; color is never the only indicator.
-- Each UI workflow contains a `Note` node with usage instructions and limitations.
+- Each UI workflow contains a `MarkdownNote` node with usage, prompting instructions, and limitations.
 - API JSON files contain execution nodes only; notes and groups are frontend-only.
 - Native subgraphs are intentionally omitted until a save/reload round-trip is verified on the installed frontend. Groups provide the reusable visual organization without claiming unverified subgraph serialization.
+
+## Prompting guidance
+
+Each `MarkdownNote` includes workflow-specific steps and the upstream Caramel 2 prompting rules: use short English lines, write numbers as words, type hesitations naturally, and treat `<p:200>`, `<p:500>`, and `<p:900>` as pause hints rather than timers. Try another seed when a line sounds wrong, and listen carefully to numbers and letters.
+
+Sources: [Hugging Face model card](https://huggingface.co/naklecha/caramel-2) and [upstream repository](https://github.com/naklecha/caramel-2).
 
 ## Quality and safety notes
 

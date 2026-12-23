@@ -15,6 +15,7 @@
 
 - Added an integration-safe `synthesize` API and explicit inference-context ownership.
 - Added pytest 8+ collection compatibility for the ComfyUI package root; unittest remains available without a test dependency.
+- Replaced plain workflow notes with `MarkdownNote` nodes containing setup and upstream prompting guidance, added high-resolution layout previews, and increased group-header clearance so titles are not covered by nodes.
 
 ### Validation
 

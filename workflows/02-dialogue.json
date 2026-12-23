@@ -7,7 +7,7 @@
       "type": "Caramel2Loader",
       "pos": [
         40,
-        300
+        480
       ],
       "size": [
         340,
@@ -58,7 +58,7 @@
       "type": "Caramel2Generate",
       "pos": [
         480,
-        220
+        480
       ],
       "size": [
         430,
@@ -178,7 +178,7 @@
       "type": "Caramel2Generate",
       "pos": [
         480,
-        700
+        960
       ],
       "size": [
         430,
@@ -297,8 +297,8 @@
       "id": 12,
       "type": "PreviewAudio",
       "pos": [
-        980,
-        220
+        1000,
+        480
       ],
       "size": [
         300,
@@ -331,8 +331,8 @@
       "id": 22,
       "type": "Caramel2SaveWAV",
       "pos": [
-        980,
-        430
+        1000,
+        690
       ],
       "size": [
         350,
@@ -369,8 +369,8 @@
       "id": 13,
       "type": "PreviewAudio",
       "pos": [
-        980,
-        700
+        1000,
+        960
       ],
       "size": [
         300,
@@ -403,8 +403,8 @@
       "id": 23,
       "type": "Caramel2SaveWAV",
       "pos": [
-        980,
-        910
+        1000,
+        1170
       ],
       "size": [
         350,
@@ -439,27 +439,25 @@
     },
     {
       "id": 90,
-      "type": "Note",
+      "type": "MarkdownNote",
       "pos": [
         40,
-        40
+        20
       ],
       "size": [
-        700,
-        150
+        1320,
+        340
       ],
       "flags": {},
       "order": 0,
       "mode": 0,
       "inputs": [],
       "outputs": [],
-      "properties": {
-        "Node name for S&R": "Note"
-      },
+      "properties": {},
       "widgets_values": [
-        "## Two voices, one loaded model\n- The loader feeds both generation nodes, so the model is loaded once per graph execution.\n- Each line has its own seed and output. Use short lines; pause tags are hints, not timers.\n- For a conversation, queue each line separately if you need precise timing or editing."
+        "## How to use\n1. Install the node pack and put all five model files in `ComfyUI/models/caramel2`.\n2. Start ComfyUI with the RTX 3060 launcher; leave `device=cuda`.\n3. Edit the prompt and settings, then **Queue Prompt**.\n4. PreviewAudio plays the result; Save WAV writes PCM_24 beneath `ComfyUI/output`.\n\n**Dialogue settings:** the female and male lines use separate seeds (697/698) and output prefixes. The shared loader loads once per graph execution; queue both lines together, or separately for precise editing.\n\n## Prompting Caramel 2\n- Use short English lines (one to three sentences) and write numbers as words.\n- Type hesitations naturally (`um`, `I... I think so`); use `<p:200>`, `<p:500>`, or `<p:900>` for pause hints.\n- Choose `caramel-2-female` or `caramel-2-male` and a tone; try another `seed` for a different take.\n> Pause tags are hints, not timers. English only; listen carefully to numbers and letters.\n\n[Upstream prompting guide](https://huggingface.co/naklecha/caramel-2) \u00b7 [Source repository](https://github.com/naklecha/caramel-2)"
       ],
-      "title": "Note: Two voices, one loaded model",
+      "title": "Note: Dialogue \u2014 two voices, one loaded model",
       "color": "#432",
       "bgcolor": "#653"
     }
@@ -520,9 +518,9 @@
       "title": "1 \u00b7 Setup / shared model",
       "bounding": [
         20,
-        190,
+        400,
         390,
-        900
+        300
       ],
       "color": "#6b4fa0",
       "font_size": 24,
@@ -533,9 +531,9 @@
       "title": "2 \u00b7 Dialogue / inference",
       "bounding": [
         450,
-        190,
+        400,
         490,
-        1030
+        1020
       ],
       "color": "#a03f5f",
       "font_size": 24,
@@ -545,10 +543,10 @@
       "id": 3,
       "title": "3 \u00b7 Audio outputs",
       "bounding": [
-        950,
-        190,
-        410,
-        1030
+        980,
+        400,
+        380,
+        1020
       ],
       "color": "#2f7f4f",
       "font_size": 24,

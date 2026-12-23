@@ -51,7 +51,7 @@ Use left-to-right stages with labeled semantic groups:
 3. **Inference** — generate node and sampling note.
 4. **Output** — native preview, compressed save, and PCM WAV save.
 
-Each UI workflow includes a `Note` node with concise Markdown/plain-text usage instructions. API JSON companions are provided for deterministic execution and benchmarking. Native subgraphs will only be added after a save/reload round-trip is verified on frontend `1.61.21`; labeled groups are the fallback, not a claim of subgraph support.
+Each UI workflow includes a `MarkdownNote` node with concise usage and prompting instructions. API JSON companions are provided for deterministic execution and benchmarking. Native subgraphs will only be added after a save/reload round-trip is verified on frontend `1.61.21`; labeled groups are the fallback, not a claim of subgraph support.
 
 ## Validation gates
 

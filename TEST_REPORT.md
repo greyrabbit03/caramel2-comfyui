@@ -42,8 +42,9 @@ The pytest plugin changes collection only; it does not alter the ComfyUI entrypo
 | Dialogue API workflow | PASS | Female and male WAVs produced by one loader |
 | Fast API workflow | PASS | `benchmark_00001.wav` |
 | Compiled fast API workflow | PASS | `benchmark_00002.wav`; loader `compile_flow=true` |
-| UI workflow load | PASS | ComfyUI graph loader restored all nodes, groups, and notes |
-| UI workflow re-execution | PASS | Frontend queue produced `single_00002.wav` and final `single_00004.wav` |
+| UI workflow load (MarkdownNote) | PASS | Fresh ComfyUI imports of all three updated UI JSON files; high-resolution exports inspected in `workflow-previews/` |
+| MarkdownNote rendering and layout | PASS | Coordinate audit found no node, group, or note overlaps; every execution node is contained by one group; new exports confirm 80 px group-header clearance with readable titles |
+| UI workflow re-execution | PASS | Earlier frontend queue produced `single_00002.wav` and final `single_00004.wav`; execution nodes are unchanged by the note/layout update |
 | Output inspection | PASS | All inspected WAVs are 48 kHz, mono, PCM_24, finite, nonempty |
 
 ## Failure-path tests

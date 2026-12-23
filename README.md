@@ -85,7 +85,7 @@ This is an output node. It writes PCM_24 WAV files beneath ComfyUI's output dire
 
 ## Workflows
 
-Open `workflows/01-single-voice.json`, `workflows/02-dialogue.json`, or `workflows/03-fast-benchmark.json` in ComfyUI. Each has labeled setup, inference, and output groups plus a `Note` node with usage instructions. API companions are named `*.api.json`.
+Open `workflows/01-single-voice.json`, `workflows/02-dialogue.json`, or `workflows/03-fast-benchmark.json` in ComfyUI. Each has labeled setup, inference, and output groups plus a `MarkdownNote` node with usage and prompting instructions. API companions are named `*.api.json`.
 
 - **Single voice:** load once, synthesize, preview, and save WAV.
 - **Dialogue:** reuse one loader for female and male lines.
@@ -93,7 +93,7 @@ Open `workflows/01-single-voice.json`, `workflows/02-dialogue.json`, or `workflo
 
 Native subgraphs are intentionally not claimed: their save/reload serialization was not verified on this frontend. The labeled groups are verified and reload correctly.
 
-See `workflows/README.md` for operating notes.
+See `workflows/README.md` for operating notes and `workflow-previews/` for high-resolution ComfyUI layout exports.
 
 ## Benchmark summary
 
@@ -108,7 +108,7 @@ The first compiled run took 58.351 s. Compiled and eager outputs had the same fr
 
 ## Validation status
 
-- **VERIFIED:** 21 local unit tests; clean ComfyUI import; `/object_info` registration for all nodes; API workflows; UI workflow load and re-execution; valid PCM_24 audio.
+- **VERIFIED:** 21 local unit tests; clean ComfyUI import; `/object_info` registration for all nodes; API workflows; MarkdownNote UI import and non-overlapping layout; earlier UI re-execution; valid PCM_24 audio.
 - **PARTIAL:** compiled-output waveform/loudness similarity; optional no-Opus latency improvement.
 - **NOT VERIFIED:** listening/ASR intelligibility, MLX numerical parity, CPU inference, streaming playback, native subgraph round-trip, and other hardware/software combinations.
 
