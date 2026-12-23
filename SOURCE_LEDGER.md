@@ -22,10 +22,10 @@ Access date for all entries: 2026-12-23 unless noted otherwise.
 | PyTorch parity, NVIDIA output quality, and speed | Local standalone baseline and upstream MLX comparison | `BASELINE.md`; PyTorch output verified, MLX parity not tested | PARTIAL |
 | Standalone RTX 3060 baseline produced valid PCM_24 audio | Local standalone smoke run and WAV inspection | `BASELINE.md`; 61,440 frames / 1.280 s in the smoke run | VERIFIED-BY-RUN |
 | V3 nodes register on installed ComfyUI | Local `/object_info` queries | `Caramel2Loader`, `Caramel2Generate`, and `Caramel2SaveWAV` returned expected schemas | VERIFIED-BY-RUN |
-| API and UI workflows execute and reload | Local ComfyUI server and frontend graph loader | API outputs plus frontend-queued `single_00002.wav` and `single_00004.wav` | VERIFIED-BY-RUN |
+| API and UI workflows execute and reload | Local ComfyUI server and frontend graph loader | Current offline API output plus isolated frontend imports of all three auto-download UI JSON files; earlier frontend-queued `single_00002.wav` and `single_00004.wav` | VERIFIED-BY-RUN |
 | Eager and compiled benchmark results | Local fixed-workload benchmark harness | `OPTIMIZATION_REPORT.md`; three warm runs per configuration | VERIFIED-BY-RUN |
 | Compiled versus eager audio quality | Local waveform/loudness comparison | Correlation 0.99249; listening/ASR not performed | PARTIAL |
-| Final unit and pytest discovery | Local embedded runtime and pytest 8+ collection plugin | 21 tests passed with each runner; fresh-copy run also passed | VERIFIED-BY-RUN |
+| Final unit and pytest discovery | Local embedded runtime and pytest 8+ collection plugin | 24 tests passed with each runner; auto-download detection and failure paths covered | VERIFIED-BY-RUN |
 | Fresh-copy package validation | Clean temp copy without Git, weights, WAVs, caches, or benchmark artifacts | `scripts/validate_package.py` passed | VERIFIED-BY-RUN |
 
 ## Process sources

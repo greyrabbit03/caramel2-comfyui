@@ -24,10 +24,11 @@ NOTE_SIZE = [1320, 340]
 GROUP_Y = 400
 SETUP_GUIDE = (
     "## How to use\n"
-    "1. Install the node pack and put all five model files in `ComfyUI/models/caramel2`.\n"
-    "2. Start ComfyUI with the RTX 3060 launcher; leave `device=cuda`.\n"
-    "3. Edit the prompt and settings, then **Queue Prompt**.\n"
-    "4. PreviewAudio plays the result; Save WAV writes PCM_24 beneath `ComfyUI/output`.\n\n"
+    "1. Install the pack. Leave `auto_download=true`; missing files download to `ComfyUI/models/caramel2`.\n"
+    "2. Offline/manual: set `auto_download=false` and place all five model files there.\n"
+    "3. Start the RTX 3060 launcher; leave `device=cuda`.\n"
+    "4. Edit the prompt and settings, then **Queue Prompt**.\n"
+    "5. PreviewAudio plays the result; Save WAV writes PCM_24 beneath `ComfyUI/output`.\n\n"
 )
 PROMPT_GUIDE = (
     "## Prompting Caramel 2\n"
@@ -143,17 +144,26 @@ class Graph:
         return result
 
 
-def loader(graph: Graph, pos: list[int] = [40, 300], compile_flow: bool = False) -> None:
+def loader(
+    graph: Graph,
+    pos: list[int] = [40, 300],
+    compile_flow: bool = False,
+    auto_download: bool = True,
+) -> None:
     graph.add(
         1,
         "Caramel2Loader",
         pos,
-        [340, 190],
-        [widget("device", "COMBO"), widget("compile_flow", "BOOLEAN")],
+        [340, 220],
+        [
+            widget("device", "COMBO"),
+            widget("compile_flow", "BOOLEAN"),
+            widget("auto_download", "BOOLEAN"),
+        ],
         [{"name": "model", "type": "CARAMEL2_MODEL", "links": []}],
-        ["cuda", compile_flow],
-        ["device", "compile_flow"],
-        title="Caramel2 Loader — selected GPU",
+        ["cuda", compile_flow, auto_download],
+        ["device", "compile_flow", "auto_download"],
+        title="Caramel2 Loader — model + device",
     )
 
 
@@ -246,7 +256,7 @@ def single(fast: bool = False) -> tuple[Graph, list[dict]]:
         SETUP_GUIDE + settings + PROMPT_GUIDE,
     )
     groups = [
-        group(1, "1 · Setup / local model", [20, GROUP_Y, 390, 300], COLORS["setup"]),
+        group(1, "1 · Setup / model", [20, GROUP_Y, 390, 340], COLORS["setup"]),
         group(2, "2 · Prompt and inference", [450, GROUP_Y, 490, 540], COLORS["generate"]),
         group(3, "3 · Audio output", [980, GROUP_Y, 380, 540], COLORS["output"]),
     ]
@@ -273,7 +283,7 @@ def dialogue() -> tuple[Graph, list[dict]]:
         + PROMPT_GUIDE,
     )
     groups = [
-        group(1, "1 · Setup / shared model", [20, GROUP_Y, 390, 300], COLORS["setup"]),
+        group(1, "1 · Setup / model", [20, GROUP_Y, 390, 340], COLORS["setup"]),
         group(2, "2 · Dialogue / inference", [450, GROUP_Y, 490, 1020], COLORS["generate"]),
         group(3, "3 · Audio outputs", [980, GROUP_Y, 380, 1020], COLORS["output"]),
     ]

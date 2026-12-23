@@ -3,7 +3,8 @@
     "class_type": "Caramel2Loader",
     "inputs": {
       "device": "cuda",
-      "compile_flow": false
+      "compile_flow": false,
+      "auto_download": true
     }
   },
   "2": {

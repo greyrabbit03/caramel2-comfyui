@@ -1,6 +1,6 @@
 # Workflow previews
 
-High-resolution images exported from ComfyUI `1.61.21` after importing the updated UI workflows. The JSON files in `../workflows/` are the source of truth; these images are visual references.
+High-resolution images exported from ComfyUI `1.61.21` after importing the current UI workflows, including the default-on `auto_download` loader toggle. The JSON files in `../workflows/` are the source of truth; these images are visual references. Embedded workflow/UUID metadata was removed without changing the pixels.
 
 - [Single voice](01-single-voice.png)
 - [Dialogue — two voices](02-dialogue.png)

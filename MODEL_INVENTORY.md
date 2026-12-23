@@ -26,7 +26,7 @@ Header inspection verifies structure and dtype, not end-to-end readability or in
 
 ## Required layout
 
-All five files must remain together in ComfyUI's `models/caramel2` directory. The node loader will resolve this directory through ComfyUI's model folder API and reject missing files with actionable messages. It will not download weights at import time or during node execution.
+All five files must remain together in ComfyUI's `models/caramel2` directory. The loader resolves this directory through ComfyUI's model folder API and checks for missing, non-file, or empty files before constructing the engine. With `auto_download=true` (the default), it downloads only those files from the pinned Hugging Face revision; with `auto_download=false`, it reports actionable manual-setup errors. Importing the node pack never downloads weights.
 
 ## Integrity checklist
 

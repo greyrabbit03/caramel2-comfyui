@@ -11,7 +11,7 @@
       ],
       "size": [
         340,
-        190
+        220
       ],
       "flags": {},
       "order": 0,
@@ -32,6 +32,14 @@
             "name": "compile_flow"
           },
           "link": null
+        },
+        {
+          "name": "auto_download",
+          "type": "BOOLEAN",
+          "widget": {
+            "name": "auto_download"
+          },
+          "link": null
         }
       ],
       "outputs": [
@@ -48,9 +56,10 @@
       },
       "widgets_values": [
         "cuda",
-        false
+        false,
+        true
       ],
-      "title": "Caramel2 Loader \u2014 selected GPU"
+      "title": "Caramel2 Loader \u2014 model + device"
     },
     {
       "id": 2,
@@ -262,7 +271,7 @@
       "outputs": [],
       "properties": {},
       "widgets_values": [
-        "## How to use\n1. Install the node pack and put all five model files in `ComfyUI/models/caramel2`.\n2. Start ComfyUI with the RTX 3060 launcher; leave `device=cuda`.\n3. Edit the prompt and settings, then **Queue Prompt**.\n4. PreviewAudio plays the result; Save WAV writes PCM_24 beneath `ComfyUI/output`.\n\n**Workflow settings:** 16 flow steps and `best_of=1` for a quick first run; try 2\u20134 to compare candidates. `compile_flow` is an advanced opt-in.\n\n## Prompting Caramel 2\n- Use short English lines (one to three sentences) and write numbers as words.\n- Type hesitations naturally (`um`, `I... I think so`); use `<p:200>`, `<p:500>`, or `<p:900>` for pause hints.\n- Choose `caramel-2-female` or `caramel-2-male` and a tone; try another `seed` for a different take.\n> Pause tags are hints, not timers. English only; listen carefully to numbers and letters.\n\n[Upstream prompting guide](https://huggingface.co/naklecha/caramel-2) \u00b7 [Source repository](https://github.com/naklecha/caramel-2)"
+        "## How to use\n1. Install the pack. Leave `auto_download=true`; missing files download to `ComfyUI/models/caramel2`.\n2. Offline/manual: set `auto_download=false` and place all five model files there.\n3. Start the RTX 3060 launcher; leave `device=cuda`.\n4. Edit the prompt and settings, then **Queue Prompt**.\n5. PreviewAudio plays the result; Save WAV writes PCM_24 beneath `ComfyUI/output`.\n\n**Workflow settings:** 16 flow steps and `best_of=1` for a quick first run; try 2\u20134 to compare candidates. `compile_flow` is an advanced opt-in.\n\n## Prompting Caramel 2\n- Use short English lines (one to three sentences) and write numbers as words.\n- Type hesitations naturally (`um`, `I... I think so`); use `<p:200>`, `<p:500>`, or `<p:900>` for pause hints.\n- Choose `caramel-2-female` or `caramel-2-male` and a tone; try another `seed` for a different take.\n> Pause tags are hints, not timers. English only; listen carefully to numbers and letters.\n\n[Upstream prompting guide](https://huggingface.co/naklecha/caramel-2) \u00b7 [Source repository](https://github.com/naklecha/caramel-2)"
       ],
       "title": "Note: Single voice \u2014 setup, prompt, output",
       "color": "#432",
@@ -298,12 +307,12 @@
   "groups": [
     {
       "id": 1,
-      "title": "1 \u00b7 Setup / local model",
+      "title": "1 \u00b7 Setup / model",
       "bounding": [
         20,
         400,
         390,
-        300
+        340
       ],
       "color": "#6b4fa0",
       "font_size": 24,

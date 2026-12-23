@@ -5,10 +5,11 @@ These examples use the V3 nodes `Caramel2Loader`, `Caramel2Generate`, and `Caram
 ## Import and run
 
 1. Install this repository as a custom-node directory and restart ComfyUI.
-2. Place `config.json`, `tokenizer.json`, `model.safetensors`, `vocoder.safetensors`, and `voices.safetensors` in ComfyUI's `models/caramel2` directory.
-3. Launch ComfyUI with the Easy-Install **3060** launcher for RTX 3060 testing. The loader's `cuda` option uses ComfyUI's selected device; do not use the root `all`-GPU launcher for these benchmarks.
-4. Open a UI workflow JSON in ComfyUI, inspect the labeled groups and `MarkdownNote` node, then queue the workflow.
-5. Use the API JSON companion for deterministic HTTP execution or benchmarking.
+2. Leave `auto_download=true` on `Caramel2Loader`. On the first run, the loader checks `ComfyUI/models/caramel2` and downloads only missing or empty files. The large acoustic checkpoint makes the first run slower.
+3. For offline/manual setup, set `auto_download=false` and place `config.json`, `tokenizer.json`, `model.safetensors`, `vocoder.safetensors`, and `voices.safetensors` in ComfyUI's `models/caramel2` directory.
+4. Launch ComfyUI with the Easy-Install **3060** launcher for RTX 3060 testing. The loader's `cuda` option uses ComfyUI's selected device; do not use the root `all`-GPU launcher for these benchmarks.
+5. Open a UI workflow JSON in ComfyUI, inspect the labeled groups and `MarkdownNote` node, then queue the workflow.
+6. Use the API JSON companion for deterministic HTTP execution or benchmarking.
 
 ## Examples
 
@@ -18,9 +19,9 @@ These examples use the V3 nodes `Caramel2Loader`, `Caramel2Generate`, and `Caram
 | `02-dialogue.json` | Reuse one loader for female and male lines | Separate short lines; use different seeds and inspect each output |
 | `03-fast-benchmark.json` | Fixed single-candidate workload for repeatable latency/VRAM measurements | 10 steps, 1 candidate, fixed seed; opt-in flow compilation enabled; keep mastering settings explicit |
 
-## Advanced loader option
+## Loader options
 
-`compile_flow` is disabled by default to preserve the eager inference path. Enable it only when you accept a long first-run compilation and small numerical differences. On the measured RTX 3060 workload, the first compiled run took about 58 s, while three warm runs had a 3.98 s median versus 8.81 s for eager mode. Listening/ASR quality remains unverified; waveform correlation was 0.9925 and loudness was nearly unchanged.
+`auto_download` is enabled by default and is optional in API prompts, so older prompts without it retain the automatic behavior. It downloads only missing or empty files from the pinned `naklecha/caramel-2` revision; existing nonempty files are not overwritten. Set it to `false` for a fully offline workflow. `compile_flow` is disabled by default to preserve the eager inference path. Enable it only when you accept a long first-run compilation and small numerical differences. On the measured RTX 3060 workload, the first compiled run took about 58 s, while three warm runs had a 3.98 s median versus 8.81 s for eager mode. Listening/ASR quality remains unverified; waveform correlation was 0.9925 and loudness was nearly unchanged.
 
 ## Canvas organization
 

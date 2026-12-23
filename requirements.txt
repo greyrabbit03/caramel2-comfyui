@@ -1,4 +1,5 @@
 # Use the PyTorch build supplied by ComfyUI; do not replace its CUDA runtime.
+huggingface_hub>=0.24
 numpy
 pyloudnorm
 safetensors

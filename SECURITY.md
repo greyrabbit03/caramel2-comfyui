@@ -17,6 +17,6 @@ Include:
 ## Local safety notes
 
 - Model weights are loaded from local safetensors files; do not replace them with untrusted pickle checkpoints.
-- The node pack performs no network requests and does not download models during execution.
+- Importing the node pack performs no network requests or model loads. With `auto_download=true` (the default), loader execution downloads only missing or empty files from the pinned public `naklecha/caramel-2` revision into `ComfyUI/models/caramel2`; set it to `false` for offline use. Existing nonempty files are kept.
 - Combo values that influence filenames are validated before use.
 - Generated audio and model weights should be treated as local artifacts and excluded from source control.

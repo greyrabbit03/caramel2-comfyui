@@ -1,13 +1,15 @@
 """Caramel 2 nodes for the ComfyUI V3 API.
 
 The engine is imported and constructed only when :class:`Caramel2Loader` is
-executed.  Importing this module never loads model weights or downloads files.
+executed. Importing this module never loads model weights or downloads files;
+model downloads happen only during loader execution when auto-download is enabled (the default).
 """
 
 from __future__ import annotations
 
 from numbers import Integral
 from pathlib import Path
+import threading
 from typing import Any
 
 import comfy.model_management
@@ -20,6 +22,8 @@ from comfy_api.latest import ComfyExtension, io, ui
 
 CARAMEL2_MODEL = io.Custom("CARAMEL2_MODEL")
 SAMPLE_RATE = 48000
+MODEL_REPOSITORY = "naklecha/caramel-2"
+MODEL_REVISION = "c9d3330b16626cbbf49339387c67386326aed792"
 MODEL_FILES = (
     "config.json",
     "tokenizer.json",
@@ -27,6 +31,7 @@ MODEL_FILES = (
     "vocoder.safetensors",
     "voices.safetensors",
 )
+_DOWNLOAD_LOCK = threading.Lock()
 VOICES = ("caramel-2-female", "caramel-2-male")
 TONES = ("normal", "thinking", "happy", "excited", "serious", "shout")
 SCHEDULES = ("cosine125_180", "cosine130_185", "linear120_185", "flat125")
@@ -46,20 +51,94 @@ def _model_directory() -> Path:
     return Path(folder_paths.models_dir) / "caramel2"
 
 
-def _require_model_files(directory: Path) -> None:
-    if not directory.is_dir():
+def _missing_model_files(directory: Path) -> list[str]:
+    """Return absent, non-file, or empty model files without reading weights."""
+    missing = []
+    for name in MODEL_FILES:
+        path = directory / name
+        try:
+            if not path.is_file() or path.stat().st_size == 0:
+                missing.append(name)
+        except OSError:
+            missing.append(name)
+    return missing
+
+
+def _download_model_files(directory: Path, missing: list[str]) -> None:
+    """Download only missing files into ComfyUI's caramel2 model directory."""
+    # ComfyUI can execute more than one graph in a process. Serialize checks and
+    # downloads so two loaders do not fetch the same large file simultaneously.
+    with _DOWNLOAD_LOCK:
+        currently_missing = set(_missing_model_files(directory))
+        missing = [name for name in missing if name in currently_missing]
+        if not missing:
+            return
+        try:
+            from huggingface_hub import hf_hub_download
+        except ImportError as exc:
+            raise ImportError(
+                "Caramel2Loader: auto_download requires huggingface_hub. "
+                "Install requirements.txt in ComfyUI's Python environment, or "
+                "disable auto_download and place the five files manually."
+            ) from exc
+
+        try:
+            directory.mkdir(parents=True, exist_ok=True)
+        except OSError as exc:
+            raise RuntimeError(
+                f"Caramel2Loader: could not create model directory {directory}: {exc}"
+            ) from exc
+
+        for name in missing:
+            try:
+                hf_hub_download(
+                    repo_id=MODEL_REPOSITORY,
+                    filename=name,
+                    revision=MODEL_REVISION,
+                    local_dir=str(directory),
+                )
+            except Exception as exc:
+                raise RuntimeError(
+                    f"Caramel2Loader: could not download {name} from "
+                    f"{MODEL_REPOSITORY} at revision {MODEL_REVISION}: {exc}. "
+                    "Check the network connection, or disable auto_download and "
+                    "place the file manually in ComfyUI/models/caramel2."
+                ) from exc
+            target = directory / name
+            try:
+                complete = target.is_file() and target.stat().st_size > 0
+            except OSError:
+                complete = False
+            if not complete:
+                raise RuntimeError(
+                    f"Caramel2Loader: download of {name} did not produce a nonempty "
+                    f"file at {target}. Check the network connection and try again."
+                )
+
+
+def _require_model_files(directory: Path, auto_download: bool = True) -> None:
+    missing = _missing_model_files(directory)
+    if not missing:
+        return
+    if not auto_download:
+        if not directory.is_dir():
+            raise FileNotFoundError(
+                "Caramel2Loader: Caramel 2 model directory was not found at "
+                f"{directory}. Place the five required files in ComfyUI's "
+                "models/caramel2 directory, or enable auto_download."
+            )
         raise FileNotFoundError(
-            "Caramel2Loader: Caramel 2 model directory was not found at "
-            f"{directory}. Place config.json, tokenizer.json, model.safetensors, "
-            "vocoder.safetensors, and voices.safetensors in ComfyUI's "
-            "models/caramel2 directory."
+            "Caramel2Loader: missing or empty required model file(s) in "
+            f"{directory}: {', '.join(missing)}. Enable auto_download or add "
+            "the complete local model set manually."
         )
-    missing = [name for name in MODEL_FILES if not (directory / name).is_file()]
-    if missing:
+
+    _download_model_files(directory, missing)
+    remaining = _missing_model_files(directory)
+    if remaining:
         raise FileNotFoundError(
-            "Caramel2Loader: missing required model file(s) in "
-            f"{directory}: {', '.join(missing)}. Add the complete local model "
-            "set; this node does not download model files."
+            "Caramel2Loader: model files are still missing or empty after "
+            f"download in {directory}: {', '.join(remaining)}."
         )
 
 
@@ -165,7 +244,7 @@ class Caramel2Loader(io.ComfyNode):
             node_id="Caramel2Loader",
             display_name="Caramel2 Loader",
             category="audio/caramel2",
-            description="Load the local Caramel 2 engine from ComfyUI models/caramel2.",
+            description="Load Caramel 2 from ComfyUI models/caramel2, downloading missing files when enabled.",
             inputs=[
                 io.Combo.Input(
                     "device",
@@ -178,14 +257,20 @@ class Caramel2Loader(io.ComfyNode):
                     default=False,
                     tooltip="Opt-in TorchInductor flow compilation. First run is slower; warm runs are faster and may differ numerically.",
                 ),
+                io.Boolean.Input(
+                    "auto_download",
+                    optional=True,
+                    default=True,
+                    tooltip="Automatically download missing or empty model files from naklecha/caramel-2 into ComfyUI/models/caramel2. Existing nonempty files are kept.",
+                ),
             ],
             outputs=[CARAMEL2_MODEL.Output("model", display_name="model")],
         )
 
     @classmethod
-    def execute(cls, device: str, compile_flow: bool = False) -> io.NodeOutput:
+    def execute(cls, device: str, compile_flow: bool = False, auto_download: bool = True) -> io.NodeOutput:
         directory = _model_directory()
-        _require_model_files(directory)
+        _require_model_files(directory, auto_download=auto_download)
         selected_device = _selected_device(device)
         try:
             engine_class = _engine_class()

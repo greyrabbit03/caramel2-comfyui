@@ -34,7 +34,7 @@ class RegistrationAndSchemaTests(unittest.TestCase):
 
     def test_schemas_validate_offline(self):
         expected_inputs = {
-            nodes.Caramel2Loader: ["device", "compile_flow"],
+            nodes.Caramel2Loader: ["device", "compile_flow", "auto_download"],
             nodes.Caramel2Generate: [
                 "model",
                 "text",
@@ -61,6 +61,9 @@ class RegistrationAndSchemaTests(unittest.TestCase):
                 self.assertFalse(schema.accept_all_inputs)
 
         loader_schema = nodes.Caramel2Loader.define_schema()
+        auto_download = next(item for item in loader_schema.inputs if item.id == "auto_download")
+        self.assertTrue(auto_download.optional)
+        self.assertTrue(auto_download.default)
         self.assertEqual(loader_schema.outputs[0].get_io_type(), "CARAMEL2_MODEL")
         generate_schema = nodes.Caramel2Generate.define_schema()
         self.assertEqual(generate_schema.inputs[0].get_io_type(), "CARAMEL2_MODEL")
@@ -136,7 +139,7 @@ class LoaderTests(unittest.TestCase):
                 mock.patch.object(nodes, "_engine_class") as import_engine,
             ):
                 with self.assertRaisesRegex(FileNotFoundError, "models/caramel2"):
-                    nodes.Caramel2Loader.execute("cpu")
+                    nodes.Caramel2Loader.execute("cpu", auto_download=False)
             import_engine.assert_not_called()
 
     def test_loader_reports_each_missing_file(self):
@@ -151,6 +154,61 @@ class LoaderTests(unittest.TestCase):
                 mock.patch.object(nodes, "_engine_class") as import_engine,
             ):
                 with self.assertRaisesRegex(FileNotFoundError, "voices.safetensors"):
+                    nodes.Caramel2Loader.execute("cpu", auto_download=False)
+            import_engine.assert_not_called()
+
+    def test_loader_complete_model_does_not_download(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            models_root = Path(temporary)
+            self._make_model_files(models_root)
+            with (
+                mock.patch.object(nodes.folder_paths, "models_dir", str(models_root)),
+                mock.patch.object(nodes, "_download_model_files") as download,
+                mock.patch.object(nodes, "_engine_class") as import_engine,
+            ):
+                nodes.Caramel2Loader.execute("cpu")
+            download.assert_not_called()
+            import_engine.assert_called_once_with()
+
+    def test_loader_auto_downloads_only_missing_or_empty_files(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            models_root = Path(temporary)
+            directory = models_root / "caramel2"
+            directory.mkdir()
+            for name in nodes.MODEL_FILES[:2]:
+                (directory / name).write_bytes(b"test")
+            (directory / nodes.MODEL_FILES[2]).write_bytes(b"")
+            engine_class = mock.Mock()
+
+            def fake_download(*, repo_id, filename, revision, local_dir):
+                self.assertEqual(repo_id, nodes.MODEL_REPOSITORY)
+                self.assertEqual(revision, nodes.MODEL_REVISION)
+                self.assertEqual(local_dir, str(directory))
+                target = directory / filename
+                target.write_bytes(b"downloaded")
+                return str(target)
+
+            with (
+                mock.patch.object(nodes.folder_paths, "models_dir", str(models_root)),
+                mock.patch.object(nodes, "_engine_class", return_value=engine_class),
+                mock.patch("huggingface_hub.hf_hub_download", side_effect=fake_download) as download,
+            ):
+                nodes.Caramel2Loader.execute("cpu")
+            self.assertEqual(
+                [call.kwargs["filename"] for call in download.call_args_list],
+                list(nodes.MODEL_FILES[2:]),
+            )
+            engine_class.assert_called_once_with(weights_dir=directory, device="cpu", compile_flow=False)
+
+    def test_loader_download_failure_is_actionable(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            models_root = Path(temporary)
+            with (
+                mock.patch.object(nodes.folder_paths, "models_dir", str(models_root)),
+                mock.patch("huggingface_hub.hf_hub_download", side_effect=OSError("offline")),
+                mock.patch.object(nodes, "_engine_class") as import_engine,
+            ):
+                with self.assertRaisesRegex(RuntimeError, "config.json.*auto_download"):
                     nodes.Caramel2Loader.execute("cpu")
             import_engine.assert_not_called()
 

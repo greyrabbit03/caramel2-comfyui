@@ -8,7 +8,7 @@ Local ComfyUI V3 nodes for [naklecha/caramel-2](https://huggingface.co/naklecha/
 
 ## Features
 
-- `Caramel2Loader`: loads only from ComfyUI's `models/caramel2` directory; no import-time or runtime downloads.
+- `Caramel2Loader`: detects the five files in ComfyUI's `models/caramel2` directory and, by default, downloads only missing or empty files when the loader runs. No import-time downloads.
 - `Caramel2Generate`: native `AUDIO` output at 48 kHz, mono float32 `[1, 1, T]`.
 - `Caramel2SaveWAV`: safe PCM_24 WAV output beneath ComfyUI's output directory.
 - Female/male voices, six tones, four guidance schedules, pause tags, seeds, flow steps, and 1–4 candidates.
@@ -32,19 +32,20 @@ Other combinations are **NOT VERIFIED**. See `COMPATIBILITY`.
 ## Installation
 
 1. Copy this repository folder to `ComfyUI/custom_nodes/ComfyUI-Caramel2`.
-2. Use ComfyUI's embedded Python environment. Install missing Python dependencies from `requirements.txt` if needed; do not replace or upgrade its matched Torch build.
-3. Download these five files from the [Caramel 2 model repository](https://huggingface.co/naklecha/caramel-2/tree/main) into `ComfyUI/models/caramel2`:
-
-   - `config.json`
-   - `tokenizer.json`
-   - `model.safetensors`
-   - `vocoder.safetensors`
-   - `voices.safetensors`
-
-4. Restart ComfyUI. The nodes appear under **audio / caramel2**.
+2. Use ComfyUI's embedded Python environment. Install missing Python dependencies from `requirements.txt` if needed; do not replace or upgrade its matched Torch build. The auto-download path uses `huggingface_hub`.
+3. Restart ComfyUI. The nodes appear under **audio / caramel2**.
+4. Open a workflow and leave `auto_download=true` (the default). On the first loader execution, missing or empty files are downloaded from the [Caramel 2 model repository](https://huggingface.co/naklecha/caramel-2/tree/main) into `ComfyUI/models/caramel2`. The first run may take a while because `model.safetensors` is about 2.2 GB.
 5. For RTX 3060 testing, use the Easy-Install **3060 launcher** supplied with your installation. The loader's `cuda` option uses ComfyUI's selected device; it does not choose a physical GPU index itself.
 
-The pack performs no network requests. Model weights and generated audio are not included in Git.
+For offline or manual setup, set `auto_download=false` and place these five files in `ComfyUI/models/caramel2`:
+
+- `config.json`
+- `tokenizer.json`
+- `model.safetensors`
+- `vocoder.safetensors`
+- `voices.safetensors`
+
+No network requests occur at import time. A complete local model set performs no downloads. Model weights and generated audio are not included in Git.
 
 ## Nodes
 
@@ -54,8 +55,9 @@ The pack performs no network requests. Model weights and generated audio are not
 | --- | --- | --- | --- |
 | `device` | `COMBO` | `cuda` | `cuda` uses ComfyUI's selected device; `cpu` uses CPU. CPU inference is not tested in this package. |
 | `compile_flow` | `BOOLEAN` | `false` | Opt-in TorchInductor flow compilation. First run is slower; numerical output may differ. |
+| `auto_download` | `BOOLEAN` | `true` | Detect missing or empty files and download them from the pinned upstream revision into `models/caramel2`. Disable for offline/manual setup; existing nonempty files are kept. |
 
-Output: `model` — `CARAMEL2_MODEL`, a loaded `CaramelEngine` instance. The loader constructs the engine only when executed.
+Output: `model` — `CARAMEL2_MODEL`, a loaded `CaramelEngine` instance. The loader constructs the engine only when executed. If a download fails, the error identifies the file and suggests checking the connection or using manual mode.
 
 ### Caramel2 Generate
 
@@ -108,9 +110,9 @@ The first compiled run took 58.351 s. Compiled and eager outputs had the same fr
 
 ## Validation status
 
-- **VERIFIED:** 21 local unit tests; clean ComfyUI import; `/object_info` registration for all nodes; API workflows; MarkdownNote UI import and non-overlapping layout; earlier UI re-execution; valid PCM_24 audio.
+- **VERIFIED:** 24 local unit tests, including complete/partial/empty model detection and mocked download failures; clean ComfyUI import; `/object_info` registration; API workflows; an isolated offline RTX 3060 workflow with the updated loader; a real pinned `config.json` download; current MarkdownNote UI imports, refreshed layout previews, and valid PCM_24 audio.
 - **PARTIAL:** compiled-output waveform/loudness similarity; optional no-Opus latency improvement.
-- **NOT VERIFIED:** listening/ASR intelligibility, MLX numerical parity, CPU inference, streaming playback, native subgraph round-trip, and other hardware/software combinations.
+- **NOT VERIFIED:** listening/ASR intelligibility, MLX numerical parity, CPU inference, streaming playback, native subgraph round-trip, full-checkpoint network download/recovery, and other hardware/software combinations.
 
 Run local checks with:
 
@@ -128,7 +130,7 @@ ComfyUI-specific tests are skipped when the ComfyUI runtime is unavailable. Inst
 - The upstream implementation targets MLX/Apple Silicon. This is a new PyTorch/NVIDIA port, not an upstream-tested backend.
 - `compile_flow` is disabled by default because compilation is expensive on the first run and changes numerical output slightly.
 - No streaming node is exposed. Candidate ranking and optional Opus conditioning add host-side work.
-- Model weights must be supplied separately in `models/caramel2`.
+- Model weights are stored separately in `models/caramel2` and are not included in Git. Automatic download requires network access and `huggingface_hub`; disable it for offline use.
 
 ## License and attribution
 

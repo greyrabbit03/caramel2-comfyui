@@ -13,10 +13,10 @@
 | --- | --- | --- |
 | Python compilation for nodes, engine, scripts | PASS | `py_compile` exit code 0 |
 | Baseline unit tests | PASS | 8 tests passed |
-| Node unit tests | PASS | 13 tests passed after adding compile-flow coverage |
-| Complete local unittest discovery | PASS | 21 tests passed with `python -m unittest discover -s tests -v` in the ComfyUI embedded environment |
-| Pytest collection and execution | PASS | 21 tests passed with `python -m pytest tests -q`; the pytest 8+ plugin avoids importing the ComfyUI root as a top-level test package |
-| Fresh-copy validation | PASS | Clean temp copy: validator passed and all 21 tests passed |
+| Node unit tests | PASS | 16 tests passed, including complete/partial/empty model detection, automatic download arguments, and failure handling |
+| Complete local unittest discovery | PASS | 24 tests passed with `python -m unittest discover -s tests -v` in the ComfyUI embedded environment |
+| Pytest collection and execution | PASS | 24 tests passed with `python -m pytest tests -q`; the pytest 8+ plugin avoids importing the ComfyUI root as a top-level test package |
+| Fresh-copy validation | PASS | Clean temporary copy without Git, weights, WAVs, logs, or caches: package validator passed and all 24 pytest tests passed |
 | SVG XML and accessibility title | PASS | `scripts/validate_package.py` / XML parser |
 | Package structure and workflow JSON | PASS | `python scripts/validate_package.py` passed |
 
@@ -27,7 +27,7 @@ The pytest plugin changes collection only; it does not alter the ComfyUI entrypo
 | Check | Status | Evidence |
 | --- | --- | --- |
 | Clean import with only `ComfyUI-Caramel2` whitelisted | PASS | Server import time 0.1 s; no pack import error |
-| `GET /object_info/Caramel2Loader` | PASS | Returned `device`, `compile_flow`, and `CARAMEL2_MODEL` output |
+| `GET /object_info/Caramel2Loader` | PASS | Returned `device`, `compile_flow`, optional/default-on `auto_download`, and `CARAMEL2_MODEL` output |
 | `GET /object_info/Caramel2Generate` | PASS | Returned all declared inputs and `AUDIO` output |
 | `GET /object_info/Caramel2SaveWAV` | PASS | Returned output-node schema and hidden prompt fields |
 | V3 schema validation | PASS | Offline `Schema.validate()` / `VALIDATE_CLASS()` checks |
@@ -42,16 +42,19 @@ The pytest plugin changes collection only; it does not alter the ComfyUI entrypo
 | Dialogue API workflow | PASS | Female and male WAVs produced by one loader |
 | Fast API workflow | PASS | `benchmark_00001.wav` |
 | Compiled fast API workflow | PASS | `benchmark_00002.wav`; loader `compile_flow=true` |
-| UI workflow load (MarkdownNote) | PASS | Fresh ComfyUI imports of all three updated UI JSON files; high-resolution exports inspected in `workflow-previews/` |
-| MarkdownNote rendering and layout | PASS | Coordinate audit found no node, group, or note overlaps; every execution node is contained by one group; new exports confirm 80 px group-header clearance with readable titles |
-| UI workflow re-execution | PASS | Earlier frontend queue produced `single_00002.wav` and final `single_00004.wav`; execution nodes are unchanged by the note/layout update |
-| Output inspection | PASS | All inspected WAVs are 48 kHz, mono, PCM_24, finite, nonempty |
+| UI workflow load (MarkdownNote) | PASS | All three current auto-download UI JSON files imported into an isolated ComfyUI `1.61.21` frontend; loader widgets showed `auto_download=true` |
+| MarkdownNote rendering and layout | PASS | Current coordinate audit found no overlaps; all three full-canvas exports were inspected and show readable notes, group titles, and the new toggle |
+| UI workflow re-execution | PASS | Earlier frontend queue produced `single_00002.wav` and final `single_00004.wav`; the updated loader also completed an isolated offline API workflow |
+| Updated loader offline API workflow | PASS | Isolated current pack on RTX 3060 with `HF_HUB_OFFLINE=1`; `single_00001.wav` produced without a download |
+| Output inspection | PASS | All previously inspected WAVs are 48 kHz, mono, PCM_24, finite, nonempty |
 
 ## Failure-path tests
 
 | Check | Status | Evidence |
 | --- | --- | --- |
-| Missing model directory/files | PASS | Actionable loader errors in unit tests |
+| Missing model directory/files | PASS | Manual mode returns actionable errors; automatic mode downloads missing/empty files in mocked tests |
+| Download failure | PASS | Mocked network failure identifies the file and suggests checking the connection or manual mode |
+| Real small-file auto-download | PASS | Downloaded and parsed the pinned `config.json` (4,171 bytes) in a temporary model directory; a complete set made no second request |
 | Empty/nonfinite/nonmono audio | PASS | Generate validation tests |
 | Output path traversal and unsafe filename | PASS | SaveWAV tests confirm no write occurs |
 | Invalid sample rate/dtype | PASS | SaveWAV validation tests |
@@ -68,5 +71,6 @@ See `OPTIMIZATION_REPORT.md` for the complete measured table. The accepted opt-i
 - CPU end-to-end inference.
 - Native subgraph save/reload round-trip.
 - Clean-install test in a second ComfyUI environment.
+- Full-checkpoint automatic download and interrupted-download recovery (the real `config.json` path and mocked large-file paths are tested).
 - Other GPUs, drivers, ComfyUI versions, and frontend versions.
 - GitHub Actions workflow execution (not run; no push or publish performed).

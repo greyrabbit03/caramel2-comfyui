@@ -4,6 +4,7 @@ version = "0.1.0"
 description = "Local Caramel 2 inference nodes for the ComfyUI V3 API"
 requires-python = ">=3.10"
 dependencies = [
+    "huggingface_hub>=0.24",
     "numpy",
     "pyloudnorm",
     "safetensors",

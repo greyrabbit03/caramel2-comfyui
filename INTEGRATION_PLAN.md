@@ -19,6 +19,7 @@ The loader is separate from generation so ComfyUI can cache the loaded engine ac
 | --- | --- | --- |
 | Loader `device` | `COMBO` | `cuda` uses `comfy.model_management.get_torch_device()`; `cpu` uses CPU |
 | Loader `compile_flow` | `BOOLEAN` | Opt-in TorchInductor flow compilation; default false |
+| Loader `auto_download` | `BOOLEAN` | Optional; default true. Fetches only missing/empty files into `models/caramel2`; false requires manual setup |
 | Loader output `model` | `CARAMEL2_MODEL` | Loaded `CaramelEngine` instance; no model load at import time |
 | Generate `model` | `CARAMEL2_MODEL` | Engine instance produced by loader |
 | Generate `text` | `STRING` | English text; pause tags `<p:200>`, `<p:500>`, `<p:900>` supported |
@@ -37,7 +38,8 @@ The loader is separate from generation so ComfyUI can cache the loaded engine ac
 
 ## Model and device policy
 
-- All five weights resolve only beneath ComfyUI `models/caramel2`.
+- All five weights resolve only beneath ComfyUI `models/caramel2`; automatic downloads use that same destination and the pinned upstream revision.
+- Existing nonempty files are kept. `auto_download=false` provides an offline/manual path with actionable missing-file errors.
 - `cuda` means ComfyUI's selected device, not a hard-coded physical index. Use the Easy-Install `3060 Launchers` for RTX 3060; the root `all` launcher is not a valid benchmark configuration.
 - No import-time loads, downloads, global model registry, or ComfyUI core edits.
 - Engine inference context is owned by ComfyUI. The standalone smoke script owns its own context.
